@@ -1,0 +1,69 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Refresh the Dota 2 data snapshot and redeploy every 6 hours.
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+# Permissions required by the official GitHub Pages deployment actions.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment; do not cancel an in-progress deploy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Refresh Dota 2 data (best effort)
+        # Pulls fresh data from Valve Data Feed and OpenDota into server/src/data/seed-db.json.
+        # If the upstream feeds are unavailable, the previously committed snapshot is used.
+        run: npm run sync
+        continue-on-error: true
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build static site
+        # prebuild copies server/src/data/seed-db.json to public/data/dota-db.json,
+        # then typecheck + Vite build emit the static bundle into dist/.
+        run: npm run build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
