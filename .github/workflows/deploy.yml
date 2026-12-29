@@ -49,6 +49,9 @@ jobs:
         # then typecheck + Vite build emit the static bundle into dist/.
         run: npm run build
 
+      - name: Add custom domain
+        run: echo 'randomdota.gefestik.space' > ./dist/CNAME
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
