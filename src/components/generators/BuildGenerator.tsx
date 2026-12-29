@@ -353,6 +353,12 @@ export function BuildGenerator() {
           </div>
         ) : (
           <>
+            <div className="mb-3 flex justify-end">
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => feedback(rollBuild())}>
+                <RotateCcw size={15} aria-hidden="true" />
+                {t('gen.build.roll')}
+              </button>
+            </div>
             {/* Hero banner */}
             <div key={hero.id} className="reveal relative overflow-hidden rounded-[1.6rem] border border-white/10 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.95)]">
               <HeroArt
@@ -539,12 +545,6 @@ export function BuildGenerator() {
               {t('gen.items.pinHint')}
             </p>
 
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn btn-primary flex-1 sm:flex-none" onClick={() => feedback(rollBuild())}>
-                <RotateCcw size={16} aria-hidden="true" />
-                {t('gen.build.roll')}
-              </button>
-            </div>
           </>
         )}
       </ResultShell>
