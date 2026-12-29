@@ -33,6 +33,8 @@ class MemoryStorage implements Storage {
   }
 }
 
+const memoryStorage = new MemoryStorage();
+
 function hasWorkingLocalStorage(): boolean {
   try {
     if (typeof globalThis.localStorage === 'undefined') return false;
@@ -46,9 +48,18 @@ function hasWorkingLocalStorage(): boolean {
 }
 
 if (!hasWorkingLocalStorage()) {
-  const memory = new MemoryStorage();
+  // Node 22+ may expose a localStorage global behind --localstorage-file but
+  // omit the browser Storage constructor. The tests spy on Storage.prototype,
+  // so provide both the constructor and a matching instance in that runtime.
+  if (typeof globalThis.Storage === 'undefined') {
+    Object.defineProperty(globalThis, 'Storage', {
+      value: MemoryStorage,
+      configurable: true,
+      writable: true,
+    });
+  }
   Object.defineProperty(globalThis, 'localStorage', {
-    value: memory,
+    value: memoryStorage,
     configurable: true,
     writable: true,
   });
